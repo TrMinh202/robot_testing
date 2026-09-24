@@ -1,0 +1,15 @@
+# Kich ban dung skill MOI "swipe": popup canh bao -> cham OK dong popup ->
+# vuot xuong mo trung tam thong bao -> nhan HOME ve man hinh chinh.
+# Giong vi du trong muc 6.3 bao cao (rut gon, bo qua wait_for_element/scroll_to
+# vi chua duoc them vao ban demo nay).
+scenario: WARN_POPUP_ACK_AND_HISTORY
+steps:
+  - bench: trigger_warning
+    args: {code: "WARNING_X"}
+  - skill: tap_element
+    args: {target: "OK"}
+  - skill: swipe
+    args: {direction: "down", start: "top_edge"}
+  - skill: press_hardkey
+    args: {key: "HOME"}
+on_failure: stop_and_report

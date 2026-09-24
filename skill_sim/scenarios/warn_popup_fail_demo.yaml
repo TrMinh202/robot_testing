@@ -1,0 +1,10 @@
+# Kich ban co y de loi: khong co canh bao nao duoc kich hoat truoc,
+# nen TapElement("OK") se khong tim thay target -> FAILED -> kich ban dung som.
+# Minh hoa muc 11: "Dung khan cap / phan biet loi robot va loi MHU".
+scenario: WARN_POPUP_ACK_NO_TRIGGER
+steps:
+  - skill: tap_element
+    args: {target: "OK"}
+  - skill: press_hardkey
+    args: {key: "HOME"}
+on_failure: stop_and_report

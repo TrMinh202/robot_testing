@@ -1,0 +1,12 @@
+# Phieu dinh nghia skill (muc 8.2) - "hop dong" giua nguoi viet kich ban va nguoi lam skill
+id: skill.tap_element
+name: TapElement
+version: "1.0"
+parameters:
+  target: {type: string}          # vd "OK", "icon:settings", "xy:640,360"
+  press_time_ms: {type: int, default: 100}
+preconditions: [screen_visible, target_found, robot_ready]
+postconditions: [screen_changed]
+limits: {max_force_N: 3, timeout_s: 5}
+executor: tap_element_executor
+status: released

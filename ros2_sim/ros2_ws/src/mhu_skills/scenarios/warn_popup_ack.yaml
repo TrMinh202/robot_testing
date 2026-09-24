@@ -1,0 +1,14 @@
+# Giong het skill_sim/scenarios/warn_popup_ack.yaml (ban Python thuan),
+# chi khac: chay tren UR5e that qua MoveIt 2 thay vi VirtualMHU.
+scenario: WARN_POPUP_ACK
+steps:
+  - bench: trigger_warning
+    args: {code: "WARNING_X"}
+  - skill: tap_element
+    args: {target: "OK"}
+  - wait: 1s
+  - skill: tap_element
+    args: {target: "Cai dat"}
+  - skill: press_hardkey
+    args: {key: "HOME"}
+on_failure: stop_and_report

@@ -1,0 +1,10 @@
+# Goal - tuong ung Input o muc 6.2/8.2
+string target
+int32 press_time_ms 100
+---
+# Result - tuong ung Result o muc 6.2
+bool success
+string error_reason
+---
+# Feedback - LOCATING, APPROACHING, TOUCHING, VERIFYING (muc 6.3)
+string state

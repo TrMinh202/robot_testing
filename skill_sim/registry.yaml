@@ -1,0 +1,20 @@
+# Skill Registry (muc 8.7). Kich ban chi duoc goi skill co trong danh sach nay.
+# Khi them skill moi: chi them 1 entry vao day, khong sua file khac.
+skills:
+  - id: skill.tap_element
+    module: skill_sim.skills.tap_element.executor
+    class: TapElementExecutor
+    version: "1.0"
+    status: released
+
+  - id: skill.press_hardkey
+    module: skill_sim.skills.press_hardkey.executor
+    class: PressHardKeyExecutor
+    version: "1.0"
+    status: released
+
+  - id: skill.swipe
+    module: skill_sim.skills.swipe.executor
+    class: SwipeExecutor
+    version: "1.0"
+    status: released

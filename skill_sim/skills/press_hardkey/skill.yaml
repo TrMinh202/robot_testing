@@ -1,0 +1,11 @@
+# Phieu dinh nghia skill (muc 8.2)
+id: skill.press_hardkey
+name: PressHardKey
+version: "1.0"
+parameters:
+  key: {type: string}             # HOME, BACK, VOL+ ...
+preconditions: [robot_ready]
+postconditions: [key_registered]  # MHU ghi nhan da nhan phim (vd doi trang)
+limits: {max_force_N: 5, timeout_s: 3}
+executor: press_hardkey_executor
+status: released
