@@ -16,6 +16,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         python3-colcon-common-extensions \
         python3-rosdep \
         python3-pip \
+        python3-yaml \
+        python3-pil \
+        fonts-dejavu-core \
+        xdotool \
         git \
     && rm -rf /var/lib/apt/lists/*
 
@@ -28,6 +32,14 @@ RUN pip3 install --no-cache-dir transforms3d
 # it tai nguyen. 125Hz van du muot cho mo phong "cham nut", nhe hon nhieu.
 RUN sed -i 's/update_rate: 500/update_rate: 125/' \
     /opt/ros/humble/share/ur_robot_driver/config/ur5e_update_rate.yaml
+
+# Them san 2 display vao file RViz mac dinh cua ur_moveit_config: diem nut
+# da hieu chuan (ButtonMarkers) va man hinh MHU gia lap (MHU Screen), cung
+# chinh lai goc camera mac dinh - xem scripts/patch_rviz_config.py. Bake
+# vao image (thay vi sua tay tren container dang chay) de khong bi mat khi
+# container bi xoa/tao lai.
+COPY scripts/patch_rviz_config.py /tmp/patch_rviz_config.py
+RUN python3 /tmp/patch_rviz_config.py && rm /tmp/patch_rviz_config.py
 
 WORKDIR /home/ubuntu/ros2_ws
 

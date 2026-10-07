@@ -65,6 +65,30 @@ for i in $(seq 1 30); do
 done
 echo "    -> move_group san sang"
 
+if [ "$WITH_RVIZ" = "1" ]; then
+    # Display kieu "Image" cua RViz (dung cho MHU Screen) luon mo o MOT CUA SO
+    # RIENG, khong nhung vao khung 3D chinh - rat de bi "mat" trong desktop ao
+    # (nam khuat sau cua so RViz, hoac vi tri mac dinh khong nam trong vung
+    # nhin thay). Dung xdotool ghim cua so do vao mot vi tri co dinh, luon
+    # thay duoc, moi lan RViz khoi dong.
+    echo "    -> dang ghim cua so 'MHU Screen'..."
+    export DISPLAY=:1
+    export XAUTHORITY=/home/ubuntu/.Xauthority
+    (
+        for i in $(seq 1 30); do
+            WIN_ID=$(xdotool search --name "MHU Screen" 2>/dev/null | head -1)
+            if [ -n "$WIN_ID" ]; then
+                xdotool windowmove "$WIN_ID" 1420 20
+                xdotool windowsize "$WIN_ID" 480 320
+                xdotool windowraise "$WIN_ID"
+                echo "    -> da ghim cua so 'MHU Screen' o goc tren-phai man hinh"
+                break
+            fi
+            sleep 1
+        done
+    ) &
+fi
+
 echo "[3/3] mhu_skills (mock MHU + skill action servers)..."
 ros2 launch mhu_skills skills_bringup.launch.py \
     > "$LOG_DIR/skills_bringup.log" 2>&1 &
