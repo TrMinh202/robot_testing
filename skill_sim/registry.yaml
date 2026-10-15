@@ -18,3 +18,9 @@ skills:
     class: SwipeExecutor
     version: "1.0"
     status: released
+
+  - id: skill.navigate_to
+    module: skill_sim.skills.navigate_to.executor
+    class: NavigateToExecutor
+    version: "1.0"
+    status: released

@@ -25,6 +25,7 @@ class VirtualMHU:
         self.popup = None              # vd "WARNING_X" hoac None
         self.current_page = "home"     # "home" | "settings"
         self.notification_history = []
+        self.location = "start"        # vi tri robot (skill NavigateTo)
 
         # cac phan tu "nhin thay" duoc tren tung trang - dai dien cho ket qua OCR/so khop mau
         self._elements_by_page = {
@@ -33,6 +34,19 @@ class VirtualMHU:
             "settings": {"Canh bao"},
             "notifications": {"WARNING_X"},
         }
+
+    # ---------- Di chuyen (skill NavigateTo) - ban toi gian, khong co robot that ----------
+    def plan_route(self, target: str):
+        """Tra ve mo ta duong di, hoac None neu khong co duong toi dich."""
+        return {"target": target, "length_m": 0.0} if target == "bench" else None
+
+    def walk_to(self, target: str) -> bool:
+        self.location = target
+        print(f"[MHU] (mo phong) robot da toi {target}.")
+        return True
+
+    def at_location(self, target: str) -> bool:
+        return self.location == target
 
     # ---------- Bench: ngoai pham vi skill, mo phong tin hieu kich hoat (muc 2.1) ----------
     def trigger_warning(self, code: str):

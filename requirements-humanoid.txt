@@ -1,0 +1,7 @@
+# Them cho ban mo phong humanoid (run_humanoid_demo.py); run_demo.py chi can requirements.txt
+-r requirements.txt
+mujoco>=3.2
+numpy
+Pillow
+imageio
+imageio-ffmpeg
