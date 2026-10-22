@@ -1,4 +1,4 @@
-# Mô phỏng kiến trúc Skill cho Humanoid Test Operator (bench MHU)
+﻿# Mô phỏng kiến trúc Skill cho Humanoid Test Operator (bench MHU)
 
 Bản mô phỏng thuần Python, bám theo đúng kiến trúc 4 lớp và quy trình 8 bước
 trong `data/Bao_cao_Kien_truc_Testing_Skill_Humanoid_Robot_v4_bench_MHU.docx`.
@@ -140,6 +140,18 @@ thùng hàng, định nghĩa trong [humanoid_sim/navigation.py](humanoid_sim/nav
 Video có bản đồ nhìn từ trên xuống (đường lập, vật cản, vị trí và hướng robot), số bước,
 quãng đường còn lại và khoảng cách tới vật cản gần nhất.
 
+**Các bản đồ khó hơn** ([humanoid_sim/courses.py](humanoid_sim/courses.py), chọn bằng `--map`; bản đồ mặc định không đổi):
+
+| `--map` | Mô tả | Kết quả lập đường |
+|---|---|---|
+| `dense` | 8 vật cản dày, xen kẽ sát nhau | 7,1 m |
+| `narrow_gate` | 3 cổng hẹp (khe ~0,9 m) lệch hai phía, phải rẽ gấp | 8,1 m |
+| `serpentine` | 3 bức tường luân phiên chừa lối ở hai đầu, đường rắn rí | 8,5 m |
+| `blocked` | chặn kín dải đường | không có đường, `NavigateTo` báo `NO_PATH` |
+
+```bash
+python run_humanoid_demo.py --map serpentine --speed 3
+```
 **Giới hạn của phần đi bộ:** đây là hoạt hình động học, **chưa phải điều khiển đi bộ
 thật**: không có cân bằng, ZMP, ma sát hay va chạm vật lý. Bản đồ và vật cản được biết
 trước, robot không tự phát hiện vật cản bằng camera hay model AI. Đi bộ ổn định thật cần
@@ -186,3 +198,4 @@ Không cần chế tạo lại robot, nhưng **cần một số chi tiết cơ k
 - **Nút dừng khẩn cấp** và rào an toàn quanh bench (mục 8.6).
 - Với humanoid: có thể cần **cố định thân** (giá đỡ/treo) khi không cần đi lại,
   và có thể cần thiết kế đầu ngón tay đủ nhỏ để nhấn đúng phím cứng.
+

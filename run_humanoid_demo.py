@@ -8,7 +8,8 @@ Skill Layer (tap_element, press_hardkey, swipe) va Scenario Runner khong sua.
     python run_humanoid_demo.py --screen-distance 0.85   # man hinh qua xa -> robot khong cham toi
     python run_humanoid_demo.py --course                 # skill navigate_to: di bo qua dai duong co vat can toi bench, roi chay kich ban
     python run_humanoid_demo.py --blocked                # dai duong bi chan kin -> NavigateTo FAILED (NO_PATH)
-    python run_humanoid_demo.py --snapshots              # luu them anh tai moi lan cham
+    python run_humanoid_demo.py --map narrow_gate        # ban do kho hon: dense | narrow_gate | serpentine | blocked
+    python run_humanoid_demo.py --snapshots             # luu them anh tai moi lan cham
 
 Video: humanoid_sim/output/humanoid_demo.mp4
 """
@@ -16,6 +17,7 @@ Video: humanoid_sim/output/humanoid_demo.mp4
 import argparse
 from pathlib import Path
 
+from humanoid_sim.courses import COURSES, get_course
 from humanoid_sim.humanoid_mhu import HumanoidMHU
 from humanoid_sim.navigation import default_world
 from skill_sim.core.registry import SkillRegistry
@@ -37,15 +39,21 @@ def main():
                     help="robot bat dau o dau dai duong co vat can; skill navigate_to dua no toi bench")
     ap.add_argument("--blocked", action="store_true",
                     help="chan kin dai duong de thay skill NavigateTo bao NO_PATH (kem --course)")
+    ap.add_argument("--map", default=None, choices=sorted(COURSES),
+                    help="ban do duong di bo sung (kho hon): " + ", ".join(sorted(COURSES)))
     ap.add_argument("--snapshots", action="store_true", help="luu anh png tai moi lan cham")
     args = ap.parse_args()
 
-    use_course = args.course or args.blocked
+    use_course = args.course or args.blocked or args.map is not None
     scenario = args.scenario or ("humanoid_course.yaml" if use_course else "humanoid_demo.yaml")
+    if args.map is not None:
+        course = get_course(args.map)
+    else:
+        course = default_world(blocked=args.blocked) if use_course else None
     execution_layer = HumanoidMHU(
         screen_distance=args.screen_distance, out_path=args.out, speed=args.speed,
         snapshots_dir=str(OUT_DIR / "snapshots") if args.snapshots else None,
-        course=default_world(blocked=args.blocked) if use_course else None,
+        course=course,
     )
     registry = SkillRegistry(BASE_DIR / "registry.yaml", execution_layer)
     runner = ScenarioRunner(registry, execution_layer)
