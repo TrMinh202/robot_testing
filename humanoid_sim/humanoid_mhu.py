@@ -38,7 +38,7 @@ Q_REF = np.array([-0.4, -0.1, 0.0, 0.3, 0.0, -0.4, 0.0])   # tu the canh tay tho
 
 W_MAIN, H_MAIN = 720, 544
 W_CAM, H_CAM = 480, 300
-W_OUT, H_OUT = W_MAIN + W_CAM, H_MAIN
+W_OUT, H_OUT = W_MAIN + W_CAM, H_MAIN   
 
 
 def _font(size):

@@ -22,6 +22,7 @@ LAYOUT = {
     "canh_bao_detail": {},
     "notifications": {"WARNING_X": (60, 150, 740, 230)},
 }
+
 PAGES = list(LAYOUT)
 
 _BG = {
