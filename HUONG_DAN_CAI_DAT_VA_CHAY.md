@@ -37,28 +37,12 @@ Thư viện duy nhất cần là `PyYAML`.
 
 ### A.3. Chạy
 
+Bản mô phỏng robot humanoid (cần thêm `pip install -r requirements-humanoid.txt`),
+cho ra video MP4 trong `humanoid_sim/output/`:
+
 ```powershell
-# Kich ban thanh cong: popup canh bao -> cham OK -> vao Cai dat -> nhan HOME
-python run_demo.py
-
-# Kich ban co y loi, de xem co che dung som khi 1 skill FAILED
-python run_demo.py --fail-demo
-
-# Kich ban dung them skill Swipe (vuot man hinh)
-python run_demo.py --scenario warn_popup_history.yaml
-```
-
-Kết quả mong đợi (rút gọn):
-
-```
-Cac skill dang co trong Registry:
-  - skill.tap_element  v1.0  [released]
-  - skill.press_hardkey  v1.0  [released]
-  - skill.swipe  v1.0  [released]
-
-=== Chay kich ban: WARN_POPUP_ACK ===
-...
-=== Kich ban KET THUC: SUCCESS ===
+python run_humanoid_demo.py --speed 3     # kich ban thao tac tren MHU
+python run_humanoid_demo.py --course      # di bo toi bench roi thao tac
 ```
 
 Chi tiết kiến trúc, cách tự thêm một skill mới để minh hoạ đúng luận điểm

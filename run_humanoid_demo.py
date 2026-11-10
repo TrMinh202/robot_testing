@@ -1,7 +1,7 @@
 """
 Mo phong robot humanoid (Unitree G1 trong MuJoCo) chay lai kich ban cua bao cao.
 
-Giong run_demo.py, chi khac Execution Layer: HumanoidMHU thay VirtualMHU.
+Execution Layer la HumanoidMHU (thay cho VirtualMHU).
 Skill Layer (tap_element, press_hardkey, swipe) va Scenario Runner khong sua.
 
     python run_humanoid_demo.py                          # kich ban day du, ra video mp4

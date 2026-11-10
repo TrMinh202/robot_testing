@@ -38,19 +38,8 @@ pip install -r requirements.txt
 
 ## Chạy demo
 
-```bash
-# Kịch bản thành công: popup cảnh báo -> chạm OK -> vào Cài đặt -> nhấn HOME
-python run_demo.py
-
-# Kịch bản cố ý lỗi (không có cảnh báo nào được kích hoạt trước)
-# để xem cơ chế "dừng kịch bản khi 1 skill FAILED" (mục 11)
-python run_demo.py --fail-demo
-```
-
-Log in ra gồm: danh sách skill trong Registry, các bước `feedback()` của từng
-skill (`LOCATING → APPROACHING → TOUCHING → VERIFYING`), kết quả
-`SUCCESS/FAILED` kèm lý do, và bảng log thời điểm từng bước ở cuối — tương tự
-mô tả "ghi log thời điểm từng thao tác để đối chiếu với log của bench" (mục 8.8).
+Demo chạy bằng bản mô phỏng robot humanoid, xem ở mục "Bản mô phỏng robot humanoid"
+bên dưới (cho ra video MP4).
 
 ## Tự tay "thêm một skill mới" — đúng quy trình 8 bước
 
@@ -120,9 +109,7 @@ python run_humanoid_demo.py --blocked         # dải đường bị chặn kín
 [skill.yaml](skill_sim/skills/navigate_to/skill.yaml), [executor.py](skill_sim/skills/navigate_to/executor.py),
 1 entry trong `registry.yaml`, và bước đầu của kịch bản [humanoid_course.yaml](skill_sim/scenarios/humanoid_course.yaml)
 (`- skill: navigate_to` với `target: "bench"`). Không sửa Scenario Runner hay các skill cũ. Skill chỉ
-gọi 3 hàm của Execution Layer (`plan_route / walk_to / at_location`); bản Python thuần
-(`run_demo.py --scenario humanoid_course.yaml`) chạy được với bản giả lập tối giản, còn
-`HumanoidMHU` mới thực sự lập đường và đi bộ. Lỗi `NO_PATH` khi không có đường, `NOT_AT_TARGET`
+gọi 3 hàm của Execution Layer (`plan_route / walk_to / at_location`); `HumanoidMHU` thực sự lập đường và đi bộ. Lỗi `NO_PATH` khi không có đường, `NOT_AT_TARGET`
 khi tới nơi mà vị trí không đúng.
 
 Robot bắt đầu ở đầu một dải đường 8 m x 2,4 m có 4 chướng ngại vật xen kẽ (nón và

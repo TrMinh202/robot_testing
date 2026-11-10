@@ -97,15 +97,10 @@ nào — họ chỉ cần biết tên skill và tham số của nó, đúng tinh
 
 ## Bước 7 — Chạy và kiểm chứng
 
-Chạy bằng lệnh `python run_demo.py --scenario warn_popup_history.yaml`.
-Khi chạy, `run_demo.py` in ra danh sách skill hiện có trong Registry
-(lúc này đã có thêm `skill.swipe v1.0 [released]`), rồi Scenario Runner
-đọc file kịch bản, gọi lần lượt từng skill và ghi log thời điểm từng
-bước. Kết quả thực tế khi chạy: cả ba bước (tap_element, swipe,
-press_hardkey) đều trả về `SUCCESS`, và kịch bản cũ (`run_demo.py` không
-tham số) vẫn chạy đúng y hệt như trước khi thêm Swipe — chứng minh bằng
-thực nghiệm rằng việc thêm skill mới không làm hỏng bất kỳ skill nào đã
-có từ trước.
+Chạy bằng `python run_humanoid_demo.py --course` (hoặc kịch bản khác trong
+`skill_sim/scenarios/`). Robot humanoid thực hiện các bước của kịch bản và xuất
+video MP4. Việc thêm skill mới không làm hỏng skill đã có: kịch bản cũ vẫn chạy
+đúng như trước.
 
 ## Áp dụng cho bản ROS 2 (ros2_sim/)
 
