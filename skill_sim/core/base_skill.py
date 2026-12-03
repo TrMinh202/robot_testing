@@ -1,24 +1,20 @@
 """
-Interface chuan cho moi skill, tuong ung muc 6.3 bao cao:
-    execute(parameters) / cancel() / feedback() / result()
+Interface chuan cho moi skill (muc 6.3 bao cao): execute / cancel / feedback / result,
+tuong ung goal-feedback-result-cancel cua ROS 2 Action.
 
-Bon phuong thuc nay tuong ung mo hinh goal-feedback-result-cancel cua ROS 2
-Action va cac trang thai Running/Success/Failure cua behavior tree. O day ta
-khong dung ROS 2 that (de demo chay duoc tren may khong can cai ROS), nhung
-giu dung interface de sau nay thay executor bang mot ROS 2 action server that
-ma khong phai sua Scenario Runner hay cac skill khac.
+Skill chi viet execute(), dung cac ham tien ich _start / _set_state / _succeed / _fail.
 """
 
+import time
 from dataclasses import dataclass, field
 from enum import Enum
-import time
 
 
 class SkillState(Enum):
     IDLE = "IDLE"
-    LOCATING = "LOCATING"       # tim phan tu tren man hinh
+    LOCATING = "LOCATING"        # tim phan tu / lap duong
     APPROACHING = "APPROACHING"  # tay robot tiep can
-    TOUCHING = "TOUCHING"        # dang cham / nhan
+    TOUCHING = "TOUCHING"        # dang cham / nhan / vuot / di chuyen
     VERIFYING = "VERIFYING"      # kiem tra postcondition
     DONE = "DONE"
     CANCELLED = "CANCELLED"
@@ -33,20 +29,12 @@ class SkillResult:
 
 
 class BaseSkill:
-    """
-    Lop co so cho moi skill. Moi skill cu the (TapElement, PressHardKey, ...)
-    ke thua lop nay va chi ghi de execute(). Scenario Runner (lop 1) chi biet
-    toi interface nay, khong biet chi tiet ben trong tung skill -- dung
-    nguyen tac "phan biet WHAT va HOW" cua muc 7.
-    """
+    """Scenario Runner chi biet interface nay, khong biet ben trong skill (WHAT vs HOW, muc 7)."""
 
     id = "skill.base"
-    name = "BaseSkill"
-    version = "0.0"
 
     def __init__(self, execution_layer):
-        # execution_layer = lop 3, cung cap nhan biet man hinh + dieu khien tay robot mo phong
-        self.execution_layer = execution_layer
+        self.execution_layer = execution_layer   # xem execution_layer/base.py
         self._state = SkillState.IDLE
         self._result = None
         self._cancelled = False
@@ -56,20 +44,52 @@ class BaseSkill:
         raise NotImplementedError
 
     def cancel(self):
-        """Dung khan cap (muc 11): dat co huy, executor phai tu kiem tra co nay."""
+        """Dung khan cap (muc 11): dat co huy, executor tu kiem tra co nay."""
         self._cancelled = True
         self._state = SkillState.CANCELLED
         print(f"    [cancel] {self.id} nhan lenh dung khan cap")
 
     def feedback(self):
-        """Trang thai trung gian: LOCATING, APPROACHING, TOUCHING, VERIFYING."""
         return self._state.value
 
     def result(self):
         return self._result
 
     # ---- tien ich dung chung ----
+    def _start(self, description: str):
+        self._cancelled = False
+        print(f"  -> execute {description}")
+
     def _set_state(self, state: SkillState):
         self._state = state
         print(f"    [feedback] {self.id}: {state.value}")
         time.sleep(0.12)  # mo phong thoi gian chuyen dong tay / xu ly anh that
+
+    def _finish(self, result: SkillResult, message: str) -> SkillResult:
+        self._state = SkillState.DONE
+        self._result = result
+        print(f"    [result] {message}")
+        return result
+
+    def _succeed(self, condition: str, detail: dict) -> SkillResult:
+        return self._finish(SkillResult(True, detail=detail), f"SUCCESS ({condition})")
+
+    def _fail(self, reason: str, detail: dict | None = None) -> SkillResult:
+        return self._finish(SkillResult(False, reason, detail or {}), f"FAILED: {reason}")
+
+    def _act_and_verify(self, action, condition: str, reason: str,
+                        extra: dict | None = None) -> SkillResult:
+        """Khuon chung cua thao tac tren MHU: chup truoc -> thao tac -> chup sau -> so sanh."""
+        before = self.execution_layer.snapshot()
+        self._set_state(SkillState.APPROACHING)
+        self._set_state(SkillState.TOUCHING)
+        done = action()
+        if self._cancelled:
+            return self._fail("CANCELLED")
+
+        self._set_state(SkillState.VERIFYING)
+        after = self.execution_layer.snapshot()
+        screens = {"before": before, "after": after}
+        if done and before != after:
+            return self._succeed(condition, screens)
+        return self._fail(reason, {**(extra or {}), **screens})

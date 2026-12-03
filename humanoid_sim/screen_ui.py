@@ -52,7 +52,7 @@ def element_corners(page: str, name: str):
     return [px_to_screen(x, y) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
 
 
-def _font(size: int):
+def load_font(size: int):
     for name in ("arial.ttf", "DejaVuSans.ttf"):
         try:
             return ImageFont.truetype(name, size)
@@ -69,7 +69,7 @@ def _button(d, box, text, fill, font):
 def render_page(page: str) -> Image.Image:
     img = Image.new("RGB", (PX_W, PX_H), _BG[page])
     d = ImageDraw.Draw(img)
-    big, mid, small = _font(40), _font(30), _font(20)
+    big, mid, small = load_font(40), load_font(30), load_font(20)
     d.rectangle((0, 0, PX_W, 36), fill=(0, 0, 0))
     d.text((16, 18), "MHU  -  bench kiem thu", fill=(200, 200, 200), font=small, anchor="lm")
     d.text((PX_W - 16, 18), "12:30", fill=(200, 200, 200), font=small, anchor="rm")

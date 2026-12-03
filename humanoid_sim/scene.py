@@ -15,14 +15,8 @@ import mujoco
 import numpy as np
 
 from humanoid_sim import screen_ui
-from humanoid_sim.fetch_model import ensure_model
+from humanoid_sim.robot_config import TIP_LOCAL, TORSO_LINK, WRIST_LINK, model_path
 
-TIP_LOCAL = np.array([0.19, 0.0, 0.0])      # dau stylus trong he toa do co tay (m)
-RIGHT_ARM = [
-    "right_shoulder_pitch_joint", "right_shoulder_roll_joint", "right_shoulder_yaw_joint",
-    "right_elbow_joint", "right_wrist_roll_joint", "right_wrist_pitch_joint",
-    "right_wrist_yaw_joint",
-]
 HARDKEYS = {"HOME": -0.045, "BACK": 0.045}   # vi tri u (m) cua phim, ngay duoi man hinh
 KEY_V = -0.125                               # v (m) cua hang phim so voi tam man hinh
 
@@ -39,8 +33,7 @@ class Bench:
 
 
 def build_model(bench: Bench, work_dir: Path, course=None, path=None) -> mujoco.MjModel:
-    g1_dir = ensure_model()
-    spec = mujoco.MjSpec.from_file(str(g1_dir / "g1.xml"))
+    spec = mujoco.MjSpec.from_file(str(model_path()))
     spec.visual.global_.offwidth = 1280
     spec.visual.global_.offheight = 720
     spec.visual.headlight.ambient = [0.45, 0.45, 0.45]
@@ -63,7 +56,7 @@ def build_model(bench: Bench, work_dir: Path, course=None, path=None) -> mujoco.
                      rgb2=[0.05, 0.06, 0.09], width=512, height=512)
 
     # ---- san ----
-    tex = spec.add_texture(name="floor_tex", type=mujoco.mjtTexture.mjTEXTURE_2D,
+    spec.add_texture(name="floor_tex", type=mujoco.mjtTexture.mjTEXTURE_2D,
                            builtin=mujoco.mjtBuiltin.mjBUILTIN_CHECKER, rgb1=[0.22, 0.25, 0.30],
                            rgb2=[0.30, 0.34, 0.40], width=256, height=256)
     mat = spec.add_material(name="floor_mat", texrepeat=[28, 12], reflectance=0.0)
@@ -98,7 +91,7 @@ def build_model(bench: Bench, work_dir: Path, course=None, path=None) -> mujoco.
                        material=f"mat_{page}", rgba=[1, 1, 1, 0], contype=0, conaffinity=0)
 
     # ---- dau cham dan dien o co tay phai ----
-    wrist = spec.body("right_wrist_yaw_link")
+    wrist = spec.body(WRIST_LINK)
     wrist.add_site(name="right_fingertip", pos=TIP_LOCAL.tolist(), size=[0.004, 0, 0],
                    rgba=[1, 0.4, 0, 1])
     solid("stylus_pin", cyl, [0.17, 0, 0], [0.004, 0.02, 0], [0.9, 0.55, 0.1, 1], parent=wrist,
@@ -109,7 +102,7 @@ def build_model(bench: Bench, work_dir: Path, course=None, path=None) -> mujoco.
         _add_course(solid, course, path)
 
     # ---- camera dau ----
-    spec.body("torso_link").add_camera(name="head_cam", pos=[0.08, 0, 0.42],
+    spec.body(TORSO_LINK).add_camera(name="head_cam", pos=[0.08, 0, 0.42],
                                       xyaxes=[0, -1, 0, 0.45, 0, 1], fovy=62)
 
     return spec.compile()

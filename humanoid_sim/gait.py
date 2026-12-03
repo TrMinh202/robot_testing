@@ -54,8 +54,6 @@ def generate_gait(path: np.ndarray, fps: int, lat: float, x_off: float, step_len
     # ---- chuoi buoc: (chan, s_truoc, s_moi) ----
     steps, s_hold = [], {1: 0.0, -1: 0.0}
     k = 0
-
-
     while True:
         side = 1 if k % 2 == 0 else -1
         s_new = min((k + 1) * step_len, total)
@@ -106,8 +104,7 @@ def generate_gait(path: np.ndarray, fps: int, lat: float, x_off: float, step_len
     kernel = np.ones(w) / w
     sm = np.column_stack([np.convolve(np.pad(pel_xy[:, c], pad, mode="edge"), kernel, mode="valid")
                           for c in range(2)])
-    sm[:, 0] += 0  # (giu nguyen) diem cuoi = diem chan cuoi vi da pad theo canh
-    pel_xy = sm
+    pel_xy = sm                       # pad theo canh nen diem cuoi = diem chan cuoi
 
     blend = np.array([min(_blend(t / t_in), _blend((t_end - t) / t_out)) for t in ts])
     bob = 0.006 * np.cos(2 * math.pi * (ts - t_in) / t_step)
