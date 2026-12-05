@@ -1,11 +1,9 @@
-# Phieu dinh nghia skill (muc 8.2): skill di chuyen cua humanoid (khong thuoc cac thao tac
-# tren MHU o muc 5; la skill bo sung de robot tu tim duong toi bench, tranh vat can).
-#   Skill: NavigateTo | Tham so: target | Do kho: Cao (lap duong + di bo)
+# Phieu dinh nghia skill navigate_to.
 id: skill.navigate_to
 name: NavigateTo
 version: "1.0"
 parameters:
-  target: {type: string, default: "bench"}   # ten dich da biet trong ban do
+  target: {type: string, default: "bench"}
 preconditions: [map_available, robot_ready]
 postconditions: [at_target]
 limits: {timeout_s: 120}

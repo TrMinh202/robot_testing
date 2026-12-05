@@ -1,59 +1,34 @@
-"""
-VirtualMHU = mo phong Lop 3 (Execution Layer) + Lop 4 (Robot Hardware) +
-man hinh MHU tren bench, dung cho moi truong "Mo phong" o buoc 6 (muc 8.6):
-
-    "robot mo phong cham vao mot man hinh ao hien thi anh chup giao dien MHU;
-     kiem tra logic, nhan dang va xu ly loi."
-
-O day khong dung camera/OCR that; find_element() dai dien cho buoc nhan dang
-(OCR / so khop mau), con move_and_touch()/swipe()/press_hardkey() dai dien cho
-chuoi MoveIt 2 -> ros2_control -> dong co that (muc 8.5). Khi trien khai that,
-chi can thay class nay bang mot class noi xuong camera/robot that, Skill Layer
-va Scenario Runner khong doi.
-
-VirtualMHU CHI xac nhan thao tac da duoc MHU ghi nhan (postcondition), KHONG
-danh gia canh bao dung/sai -- dung nguyen tac tach biet trach nhiem o muc 6.1.
-"""
-
+"""Man hinh MHU ao (chi logic, khong co robot)."""
 import time
-
 from skill_sim.execution_layer.base import ExecutionLayer
 
-from skill_sim.execution_layer.base import ExecutionLayer
-
-# Phan tu "nhin thay" duoc tren tung trang (dai dien ket qua OCR/so khop mau).
-# Nut "OK" khong nam o day vi chi phu thuoc vao popup, xem find_element().
 PAGE_ELEMENTS = {
     "home": {"Cai dat"},
     "settings": {"Canh bao"},
     "notifications": {"WARNING_X"},
 }
 
-# Cham phan tu -> (trang moi, thong bao)
 TOUCH_ACTIONS = {
     "Cai dat": ("settings", "Chuyen sang trang Cai dat."),
     "Canh bao": ("canh_bao_detail", "Mo muc Canh bao trong Cai dat."),
 }
 
-# Phim BACK: trang hien tai -> trang truoc do
 BACK_PAGES = {"settings": "home", "canh_bao_detail": "settings", "notifications": "home"}
-
 
 class VirtualMHU(ExecutionLayer):
     def __init__(self):
-        self.popup = None              # vd "WARNING_X" hoac None
+        self.popup = None
         self.current_page = "home"
         self.notification_history = []
-        self.location = "start"        # vi tri robot (skill NavigateTo)
+        self.location = "start"
 
     def _show_page(self, page: str, message: str) -> bool:
         self.current_page = page
         print(f"[MHU] {message}")
         return True
 
-    # ---------- Di chuyen (skill NavigateTo) - ban toi gian, khong co robot that ----------
+    # ---- Di chuyen ----
     def plan_route(self, target: str):
-        """Tra ve mo ta duong di, hoac None neu khong co duong toi dich."""
         return {"target": target, "length_m": 0.0} if target == "bench" else None
 
     def walk_to(self, target: str) -> bool:
@@ -64,31 +39,30 @@ class VirtualMHU(ExecutionLayer):
     def at_location(self, target: str) -> bool:
         return self.location == target
 
-    # ---------- Bench: ngoai pham vi skill, mo phong tin hieu kich hoat (muc 2.1) ----------
+    # ---- Bench: ngoai pham vi skill, mo phong tin hieu kich hoat ----
     def trigger_warning(self, code: str):
         self.popup = code
         self.notification_history.append(code)
         print(f"[BENCH] Kich hoat tin hieu canh bao: {code}")
 
-    # ---------- Nhan biet man hinh (dai dien camera + OCR, muc 7) ----------
+    # ---- Nhan biet man hinh ----
     def find_element(self, target: str) -> bool:
         if target == "popup":
             return self.popup is not None
         if target.startswith("popup:"):
             return self.popup == target.removeprefix("popup:")
-        if target == "HOME":           # phim cung luon "thay", khong phu thuoc man hinh
+        if target == "HOME":
             return True
-        if target == "OK":             # nut OK chi co khi dang co popup
+        if target == "OK":
             return bool(self.popup)
         return target in PAGE_ELEMENTS.get(self.current_page, set())
 
     def snapshot(self) -> dict:
-        """Dai dien anh chup man hinh de so sanh truoc/sau khi cham (postcondition)."""
         return {"popup": self.popup, "page": self.current_page}
 
-    # ---------- Thao tac tren man hinh (mo phong, muc 8.5) ----------
+    # ---- Thao tac tren man hinh ----
     def move_and_touch(self, target: str, press_time_ms: int) -> bool:
-        time.sleep(press_time_ms / 1000 / 4)    # mo phong do tre chuyen dong tay that
+        time.sleep(press_time_ms / 1000 / 4)
         if target == "OK" and self.popup:
             self.popup = None
             print("[MHU] Popup da dong.")

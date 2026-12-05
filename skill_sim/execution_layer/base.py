@@ -1,24 +1,13 @@
-"""
-Hop dong cua Execution Layer: NHUNG HAM MA SKILL VA KICH BAN GOI.
-
-Doi robot hoac noi bench that = viet mot lop moi ke thua ExecutionLayer va cai du cac ham
-duoi day. Skill, Registry va Scenario Runner khong phai sua.
-    - VirtualMHU   : mo phong logic man hinh, khong co robot
-    - HumanoidMHU  : Unitree G1 trong MuJoCo (humanoid_sim/)
-"""
-
+"""Cac ham ma moi robot / bench phai cai dat."""
 from abc import ABC, abstractmethod
-
 
 class ExecutionLayer(ABC):
     # ---- nhan biet man hinh ----
     @abstractmethod
-    def find_element(self, target: str) -> bool:
-        """Co thay phan tu `target` tren man hinh khong."""
+    def find_element(self, target: str) -> bool: ...
 
     @abstractmethod
-    def snapshot(self) -> dict:
-        """Trang thai man hinh, dung so sanh truoc/sau thao tac."""
+    def snapshot(self) -> dict: ...
 
     # ---- thao tac: tra ve True neu MHU ghi nhan ----
     @abstractmethod
@@ -32,8 +21,7 @@ class ExecutionLayer(ABC):
 
     # ---- di chuyen ----
     @abstractmethod
-    def plan_route(self, target: str) -> dict | None:
-        """Mo ta duong di, hoac None neu khong co duong."""
+    def plan_route(self, target: str) -> dict | None: ...
 
     @abstractmethod
     def walk_to(self, target: str) -> bool: ...
@@ -41,6 +29,6 @@ class ExecutionLayer(ABC):
     @abstractmethod
     def at_location(self, target: str) -> bool: ...
 
-    # ---- bench (buoc "bench:" trong kich ban) ----
+    # ---- bench ----
     @abstractmethod
     def trigger_warning(self, code: str) -> None: ...

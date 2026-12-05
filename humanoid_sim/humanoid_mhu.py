@@ -1,48 +1,28 @@
-"""
-HumanoidMHU = Execution Layer (Lop 3) + robot (Lop 4) mo phong bang Unitree G1 trong MuJoCo.
-
-Ke thua VirtualMHU: logic man hinh giu nguyen, lop nay chi them phan "robot that lam":
-camera nhin man hinh -> doi vi tri phan tu sang toa do 3D -> giai IK -> cham/vuot/nhan phim,
-va di bo theo duong da lap. Skill Layer va Scenario Runner khong doi (WHAT vs HOW, muc 7).
-
-    robot_config.py : thong so rieng cua robot      ik.py       : dong hoc nguoc tay + chan
-    navigation.py   : lap duong A*                  gait.py     : sinh dang di
-    scene.py        : dung canh                     recorder.py : render va ghi video
-
-Chuyen dong la dong hoc (khong mo phong dong luc hoc / giu thang bang): du de kiem chung tam
-voi, hinh hoc cham va logic skill; CHUA kiem chung luc cham va do chinh xac that.
-"""
-
+"""Robot G1 mo phong: cham, vuot, nhan phim va di bo."""
 import math
 from pathlib import Path
-
 import mujoco
 import numpy as np
-
 from humanoid_sim import screen_ui
 from humanoid_sim.gait import generate_gait
 from humanoid_sim.ik import ArmIK, LegIK
 from humanoid_sim.navigation import World, path_stats, plan_path
 from humanoid_sim.recorder import Recorder
-from humanoid_sim.robot_config import (ARM_REF, PELVIS_HEIGHT, PRE_DEPTH, REACH_TOL, STAND_KEYFRAME,
-                                       TOUCH_DEPTH)
+from humanoid_sim.robot_config import (ARM_REF, PELVIS_HEIGHT, PRE_DEPTH, REACH_TOL, STAND_KEYFRAME,TOUCH_DEPTH)
 from humanoid_sim.scene import HARDKEYS, KEY_V, Bench, build_model
 from skill_sim.execution_layer.virtual_mhu import VirtualMHU
 
-KEY_SURFACE_DEPTH = 0.010    # mat truoc phim cung nho hon man hinh 10mm
+KEY_SURFACE_DEPTH = 0.010
 
-# vuot: diem dat tay (u, v) va huong tren man hinh
 SWIPE_STARTS = {"top_edge": (0.0, 0.075), "center": (0.0, 0.0), "bottom_edge": (0.0, -0.075),
                 "left_edge": (-0.12, 0.0), "right_edge": (0.12, 0.0)}
 SWIPE_DIRECTIONS = {"down": (0, -1), "up": (0, 1), "left": (-1, 0), "right": (1, 0)}
 SWIPE_LENGTH = 0.11
 
-WALK_VIEW = dict(distance=3.4, azimuth=60.0, elevation=-18.0)   # lookat bam theo robot
-
+WALK_VIEW = dict(distance=3.4, azimuth=60.0, elevation=-18.0)
 
 def _ease(t: float) -> float:
     return t * t * (3 - 2 * t)
-
 
 class HumanoidMHU(VirtualMHU):
     def __init__(self, screen_distance: float = 0.42, out_path: str | None = None, fps: int = 30,
@@ -56,7 +36,7 @@ class HumanoidMHU(VirtualMHU):
         self.course = course
         try:
             self.path = plan_path(course) if course is not None else None
-        except RuntimeError:            # dai duong bi chan kin -> skill NavigateTo se bao NO_PATH
+        except RuntimeError:
             self.path = None
 
         self.model = build_model(self.bench, out_dir / "ui", course, self.path)
@@ -70,7 +50,7 @@ class HumanoidMHU(VirtualMHU):
         self.arm = ArmIK(m, scratch)
         self.legs = LegIK(m, self.data, scratch)
         self._q_stand = self.data.qpos[self.arm.qadr].copy()
-        self._swing = {s: m.joint(f"{n}_shoulder_pitch_joint").qposadr[0]   # khop vung tay khi di
+        self._swing = {s: m.joint(f"{n}_shoulder_pitch_joint").qposadr[0]
                        for s, n in ((1, "left"), (-1, "right"))}
         self._swing0 = {s: float(self.data.qpos[adr]) for s, adr in self._swing.items()}
         self._screen_geoms = {p: m.geom(f"screen_{p}").id for p in screen_ui.PAGES}
@@ -91,10 +71,10 @@ class HumanoidMHU(VirtualMHU):
         if self.snapshots_dir:
             self.snapshots_dir.mkdir(parents=True, exist_ok=True)
         self.caption = "San sang"
-        self.walk_status = None        # dong trang thai khi dang di bo
+        self.walk_status = None
         self.tip_error_mm = None
         self.events: list[str] = []
-        self._detect = None            # (trang, ten phan tu) camera dang "thay"
+        self._detect = None
         self._sync_ui()
         self._hold(0.8)
 
@@ -102,7 +82,7 @@ class HumanoidMHU(VirtualMHU):
     def n_frames(self) -> int:
         return self.recorder.n_frames
 
-    # ================================================================== hien thi
+    # ---- hien thi ----
     def _ui_key(self) -> str:
         return "popup" if self.popup else self.current_page
 
@@ -127,7 +107,6 @@ class HumanoidMHU(VirtualMHU):
         self.recorder.frame(self.caption, status, self.events, detection, minimap, save_to)
 
     def _n(self, seconds: float) -> int:
-        """So khung hinh cho mot chuyen dong dai `seconds`."""
         return max(2, int(round(seconds / self.speed * self.fps)))
 
     def _hold(self, seconds: float, caption: str | None = None):
@@ -141,7 +120,7 @@ class HumanoidMHU(VirtualMHU):
         if self.snapshots_dir:
             self._frame(save_to=self.snapshots_dir / f"{self.n_frames:04d}_{name}.png")
 
-    # ================================================================== canh tay
+    # ---- canh tay ----
     def _set_arm(self, q: np.ndarray):
         self.data.qpos[self.arm.qadr] = q
         mujoco.mj_forward(self.model, self.data)
@@ -155,14 +134,13 @@ class HumanoidMHU(VirtualMHU):
             self._frame()
 
     def _move_line(self, p_to: np.ndarray, seconds: float, caption: str) -> float:
-        """Dau stylus di thang den p_to; tra ve sai so cuoi (m)."""
         p_from = self.data.site_xpos[self.arm.tip].copy()
         q = self.data.qpos[self.arm.qadr].copy()
         self.caption = caption
         err = 0.0
         n = self._n(seconds)
         for i in range(1, n + 1):
-            last = i == n          # khung cuoi giai ky hon de sai so cham la that
+            last = i == n
             q, err = self.arm.solve(self.data, p_from + _ease(i / n) * (p_to - p_from), q,
                                     iters=400 if last else 40, tol=1e-4 if last else 5e-4)
             self._set_arm(q)
@@ -174,7 +152,6 @@ class HumanoidMHU(VirtualMHU):
         self._move_line(self.bench.point(u, v, depth=PRE_DEPTH), 0.45, "RETRACT - rút tay")
 
     def _reach_and_touch(self, u: float, v: float, surface_depth: float = 0.0) -> bool:
-        """Dua tay toi truoc (u, v) roi cham; False neu khong toi duoc."""
         q, err = self.arm.solve(self.data, self.bench.point(u, v, depth=PRE_DEPTH), ARM_REF)
         self._move_joints(q, 1.0, "APPROACHING - đưa tay tới trước mục tiêu")
         if err > REACH_TOL:
@@ -193,7 +170,6 @@ class HumanoidMHU(VirtualMHU):
 
     def _register(self, action, snapshot_name: str, message: str, hold_s: float,
                   caption: str = "VERIFYING - MHU ghi nhận thao tác") -> bool:
-        """Sau khi cham: MHU xu ly thao tac -> cap nhat man hinh -> ghi log."""
         result = action()
         self._sync_ui()
         self._save_snapshot(snapshot_name)
@@ -202,7 +178,7 @@ class HumanoidMHU(VirtualMHU):
         self._hold(hold_s, caption)
         return result
 
-    # ================================================================== ExecutionLayer
+    # ---- ExecutionLayer ----
     def trigger_warning(self, code: str):
         super().trigger_warning(code)
         self._sync_ui()
@@ -222,7 +198,7 @@ class HumanoidMHU(VirtualMHU):
         return found
 
     def move_and_touch(self, target: str, press_time_ms: int) -> bool:
-        logic = super().move_and_touch                      # MHU ghi nhan cham
+        logic = super().move_and_touch
         uv = screen_ui.element_center(self._ui_key(), target)
         if uv is None:
             return logic(target, press_time_ms)
@@ -259,7 +235,7 @@ class HumanoidMHU(VirtualMHU):
             return False
         gid = self._key_geoms[key]
         rgba = self.model.geom_rgba[gid].copy()
-        self.model.geom_rgba[gid] = [0.2, 0.9, 0.35, 1]     # phim sang xanh khi dang nhan
+        self.model.geom_rgba[gid] = [0.2, 0.9, 0.35, 1]
         result = self._register(lambda: logic(key), f"key_{key}", f"Nhấn phím cứng {key}", 0.5,
                                 "VERIFYING - phím được ghi nhận")
         self.model.geom_rgba[gid] = rgba
@@ -291,7 +267,7 @@ class HumanoidMHU(VirtualMHU):
         gx, gy = self.course.goal
         return self.location == target and math.hypot(self.base_xy[0] - gx, self.base_xy[1] - gy) < 0.05
 
-    # ================================================================== di bo (dong hoc)
+    # ---- di bo ----
     def _set_base(self, x: float, y: float, yaw: float, z: float = PELVIS_HEIGHT):
         self.data.qpos[:3] = [x, y, z]
         self.data.qpos[3:7] = [math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)]
@@ -311,7 +287,6 @@ class HumanoidMHU(VirtualMHU):
             self._frame()
 
     def _walk_course(self):
-        """Di bo theo duong da lap toi vi tri truoc bench."""
         if self.path is None:
             raise RuntimeError("Can course hop le de di bo")
         stats = path_stats(self.course, self.path)
@@ -343,7 +318,6 @@ class HumanoidMHU(VirtualMHU):
         self._hold(0.5, "ARRIVED - robot đã tới vị trí trước bench")
 
     def _pose_gait(self, gait: dict, i: int, q_leg: dict, iters: int) -> float:
-        """Dat robot vao tu the o thoi diem i cua dang di; tra ve sai so bam chan lon nhat."""
         x, y = gait["pelvis_xy"][i]
         self._set_base(x, y, float(gait["yaw"][i]), float(gait["pelvis_z"][i]))
         worst = 0.0
@@ -354,13 +328,12 @@ class HumanoidMHU(VirtualMHU):
                                                q_leg[side], iters)
             worst = max(worst, err)
             self.data.qpos[self.legs.qadr[side]] = q_leg[side]
-        for side in (1, -1):             # tay vung nguoc chan: chan trai truoc -> tay trai sau
+        for side in (1, -1):
             self.data.qpos[self._swing[side]] = self._swing0[side] + side * 0.45 * gait["arm"][i]
         return worst
 
-    # ================================================================== ket thuc
+    # ---- ket thuc ----
     def finish(self):
-        """Ha tay ve tu the dung, dong file video."""
         self._detect = None
         self._move_joints(self._q_stand, 1.0, "Hoàn tất - về tư thế nghỉ")
         self._hold(0.8)

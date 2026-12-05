@@ -1,5 +1,4 @@
-# Skill Registry (muc 8.7). Kich ban chi duoc goi skill co trong danh sach nay.
-# Khi them skill moi: chi them 1 entry vao day, khong sua file khac.
+# Danh sach skill duoc phep dung trong kich ban.
 skills:
   - id: skill.tap_element
     module: skill_sim.skills.tap_element.executor

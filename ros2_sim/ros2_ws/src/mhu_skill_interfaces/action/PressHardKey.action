@@ -1,9 +1,0 @@
-# Goal
-string key
----
-# Result
-bool success
-string error_reason
----
-# Feedback
-string state

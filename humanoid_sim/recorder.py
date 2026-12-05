@@ -1,10 +1,6 @@
-"""
-Render canh MuJoCo + ve bang thong tin + ghi video MP4. Chi lo hien thi, khong dieu khien robot.
-"""
-
+"""Render canh va ghi video MP4."""
 import math
 from pathlib import Path
-
 import imageio.v2 as imageio
 import mujoco
 import numpy as np
@@ -23,7 +19,7 @@ class Recorder:
         self._main_r = mujoco.Renderer(model, H_MAIN, W_MAIN)
         self._cam_r = mujoco.Renderer(model, H_CAM, W_CAM)
         for renderer, shadow in ((self._main_r, True), (self._cam_r, False)):
-            renderer.scene.flags[mujoco.mjtRndFlag.mjRND_REFLECTION] = False   # nhanh hon ~4 lan
+            renderer.scene.flags[mujoco.mjtRndFlag.mjRND_REFLECTION] = False
             renderer.scene.flags[mujoco.mjtRndFlag.mjRND_SHADOW] = shadow
         self._cam = mujoco.MjvCamera()
         self._writer = imageio.get_writer(str(out_path), fps=fps, codec="libx264", quality=8,
@@ -46,7 +42,6 @@ class Recorder:
     # ---- mot khung hinh ----
     def frame(self, caption: str, status: str, events: list, detection=None, minimap=None,
               save_to: Path | None = None):
-        """detection = (4 diem 3D, nhan); minimap = (course, path, xy, yaw)."""
         mujoco.mj_forward(self.model, self.data)
         self._main_r.update_scene(self.data, self._cam)
         main = Image.fromarray(self._main_r.render())
@@ -78,14 +73,12 @@ class Recorder:
         if detection:
             corners, label = detection
             pts = [self._project(p) for p in corners]
-            d.polygon(pts, outline=(255, 40, 40))
             d.line(pts + [pts[0]], fill=(255, 40, 40), width=3)
             d.text((pts[0][0], pts[0][1] - 22), label, fill=(255, 80, 80), font=load_font(18))
         d.rectangle((0, 0, 190, 26), fill=(0, 0, 0))
         d.text((8, 4), "Camera đầu robot", fill="white", font=load_font(16))
 
     def _project(self, p: np.ndarray):
-        """Diem 3D -> pixel tren anh camera dau."""
         cid = self.model.camera("head_cam").id
         pos, R = self.data.cam_xpos[cid], self.data.cam_xmat[cid].reshape(3, 3)
         rel = R.T @ (p - pos)
@@ -95,7 +88,6 @@ class Recorder:
 
 
 def _draw_minimap(w: int, h: int, course, path, xy, yaw) -> Image.Image:
-    """Ban do nhin tu tren: dai duong, vat can, duong lap (xanh), vi tri va huong robot."""
     pad = 4
     scale = min((w - 2 * pad) / (course.x_max - course.x_min), (h - 2 * pad) / (2 * course.half_width))
 

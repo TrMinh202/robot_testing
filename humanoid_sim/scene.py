@@ -1,36 +1,19 @@
-"""
-Dung canh mo phong: robot humanoid Unitree G1 (mo hinh MuJoCo Menagerie) dung
-truoc bench co man hinh MHU + phim cung HOME/BACK.
-
-Them len mo hinh G1 goc (khong sua file goc):
-  - "dau chạm dẫn điện" (stylus) gan o co tay phai -> site `right_fingertip`
-  - camera `head_cam` tren than (dai dien camera quan sat MHU, Lop 3 muc 7)
-  - bench: khung MHU, 5 tam anh giao dien (moi trang 1 tam, bat/tat bang alpha),
-    2 phim cung, tru do, san
-"""
-
+"""Dung canh MuJoCo: robot, bench, man hinh MHU, duong di."""
 from pathlib import Path
-
 import mujoco
 import numpy as np
-
 from humanoid_sim import screen_ui
 from humanoid_sim.robot_config import TIP_LOCAL, TORSO_LINK, WRIST_LINK, model_path
 
-HARDKEYS = {"HOME": -0.045, "BACK": 0.045}   # vi tri u (m) cua phim, ngay duoi man hinh
-KEY_V = -0.125                               # v (m) cua hang phim so voi tam man hinh
-
+HARDKEYS = {"HOME": -0.045, "BACK": 0.045}
+KEY_V = -0.125
 
 class Bench:
-    """Hinh hoc cua bench, dung chung cho dung canh va cho logic cham."""
-
     def __init__(self, distance: float = 0.42, y: float = -0.10, z: float = 1.02):
-        self.x, self.y, self.z = distance, y, z      # x = be mat man hinh; (y, z) = tam man hinh
+        self.x, self.y, self.z = distance, y, z
 
     def point(self, u: float, v: float, depth: float = 0.0) -> np.ndarray:
-        """(u,v) tren man hinh -> toa do the gioi; depth > 0 = lui ve phia robot."""
         return np.array([self.x - depth, self.y - u, self.z + v])
-
 
 def build_model(bench: Bench, work_dir: Path, course=None, path=None) -> mujoco.MjModel:
     spec = mujoco.MjSpec.from_file(str(model_path()))
@@ -39,16 +22,14 @@ def build_model(bench: Bench, work_dir: Path, course=None, path=None) -> mujoco.
     spec.visual.headlight.ambient = [0.45, 0.45, 0.45]
     spec.visual.headlight.diffuse = [0.6, 0.6, 0.6]
     spec.visual.quality.offsamples = 8
-
     world = spec.worldbody
     box = mujoco.mjtGeom.mjGEOM_BOX
     sphere = mujoco.mjtGeom.mjGEOM_SPHERE
     cyl = mujoco.mjtGeom.mjGEOM_CYLINDER
 
     def solid(name, gtype, pos, size, rgba, parent=None, **kw):
-        g = (parent or world).add_geom(name=name, type=gtype, pos=pos, size=size, rgba=rgba,
-                                       contype=0, conaffinity=0, **kw)
-        return g
+        (parent or world).add_geom(name=name, type=gtype, pos=pos, size=size, rgba=rgba,
+                                   contype=0, conaffinity=0, **kw)
 
     # ---- troi ----
     spec.add_texture(name="sky", type=mujoco.mjtTexture.mjTEXTURE_SKYBOX,
@@ -74,16 +55,15 @@ def build_model(bench: Bench, work_dir: Path, course=None, path=None) -> mujoco.
 
     # ---- phim cung ----
     for key, u in HARDKEYS.items():
-        p = bench.point(u, KEY_V, depth=-0.0)
+        p = bench.point(u, KEY_V)
         solid(f"key_{key}", box, [p[0] - 0.004, p[1], p[2]], [0.006, 0.026, 0.014], [0.55, 0.57, 0.6, 1])
 
-    # ---- 5 tam anh giao dien (moi trang 1 tam, chi 1 tam hien) ----
+    # ---- 5 tam anh giao dien ----
     images = screen_ui.write_page_images(work_dir)
     for i, (page, img_path) in enumerate(images.items()):
         spec.add_texture(name=f"tex_{page}", type=mujoco.mjtTexture.mjTEXTURE_2D, file=str(img_path))
         m = spec.add_material(name=f"mat_{page}", emission=1.0, specular=0.0, shininess=0.0)
         m.textures[mujoco.mjtTextureRole.mjTEXROLE_RGB] = f"tex_{page}"
-        # plane: phap tuyen cuc bo +z -> quay de huong ve -x (phia robot)
         world.add_geom(name=f"screen_{page}", type=mujoco.mjtGeom.mjGEOM_PLANE,
                        pos=[bench.x - 0.0004 * i, bench.y, bench.z],
                        quat=[0.5, 0.5, -0.5, -0.5],
@@ -107,9 +87,7 @@ def build_model(bench: Bench, work_dir: Path, course=None, path=None) -> mujoco.
 
     return spec.compile()
 
-
 def _add_course(solid, course, path):
-    """Dai duong di: be mat dai, hai thanh chan, vach xuat phat/dich, vat can, cham danh dau duong di."""
     box = mujoco.mjtGeom.mjGEOM_BOX
     cyl = mujoco.mjtGeom.mjGEOM_CYLINDER
     cx = 0.5 * (course.x_min + course.x_max)
@@ -127,5 +105,5 @@ def _add_course(solid, course, path):
         else:
             solid(f"obs_{i}", box, [o.x, o.y, 0.2], [o.size[0], o.size[1], 0.2], [0.55, 0.38, 0.2, 1])
     if path is not None:
-        for i in range(0, len(path), 12):                    # 12 * 2cm = 24cm
+        for i in range(0, len(path), 12):
             solid(f"wp_{i}", cyl, [path[i][0], path[i][1], 0.004], [0.025, 0.002, 0], [0.2, 0.95, 0.4, 1])

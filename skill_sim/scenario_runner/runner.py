@@ -1,28 +1,17 @@
-"""
-Scenario Runner (Lop 1, muc 7 & 8.8): doc kich ban, goi lan luot tung skill, ghi log
-thoi diem, dung khi co loi.
-
-Runner chi biet Registry va interface BaseSkill, khong import executor cu the, nen them
-skill moi khong phai sua file nay (muc 9). Cac loai buoc: bench, wait, skill.
-"""
-
+"""Doc kich ban YAML va goi lan luot cac skill."""
 import datetime
 from dataclasses import dataclass, field
 from pathlib import Path
-
 import yaml
-
 from skill_sim.core.registry import SkillRegistry
-
 
 @dataclass
 class ScenarioResult:
-    steps: list = field(default_factory=list)   # dict: step, time, status, detail
+    steps: list = field(default_factory=list)
     success: bool = True
 
     def add(self, step: str, time: str, status: str, **extra):
         self.steps.append({"step": step, "time": time, "status": status, **extra})
-
 
 class ScenarioRunner:
     def __init__(self, registry: SkillRegistry, execution_layer):
@@ -54,7 +43,6 @@ class ScenarioRunner:
         return outcome
 
     def _run_bench(self, step: dict, now: str, outcome: ScenarioResult):
-        """Tin hieu do bench tao ra (muc 2.1), ngoai pham vi skill."""
         action, args = step["bench"], step.get("args", {})
         print(f"[{now}] BENCH.{action}({args})")
         getattr(self.execution_layer, action)(**args)

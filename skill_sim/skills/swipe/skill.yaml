@@ -1,11 +1,9 @@
-# Phieu dinh nghia skill (muc 8.2) - vi du skill THAT SU MOI (khac ban chat
-# chuyen dong so voi TapElement/PressHardKey), dung bang muc 5 cua bao cao:
-#   Skill: Swipe | Tham so: direction, start, distance | Do kho: Trung binh
+# Phieu dinh nghia skill swipe.
 id: skill.swipe
 name: Swipe
 version: "1.0"
 parameters:
-  direction: {type: string}              # "up" | "down" | "left" | "right"
+  direction: {type: string}
   start: {type: string, default: "top_edge"}
   distance: {type: string, default: "full"}
 preconditions: [screen_visible, robot_ready]

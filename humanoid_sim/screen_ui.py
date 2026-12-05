@@ -1,20 +1,10 @@
-"""
-Giao dien MHU ao hien tren man hinh trong canh mo phong.
-
-Mot nguon su that duy nhat cho bo cuc: cung mot bang LAYOUT vua dung de ve anh
-(PIL) len man hinh 3D, vua dung de doi vi tri phan tu (px) sang toa do met tren
-man hinh -> robot biet cham o dau. Tuong ung "nhan biet man hinh + hieu chuan
-man hinh-robot" o Lop 3 (muc 7, 8.5).
-"""
-
+"""Giao dien MHU ao va toa do cac phan tu tren man hinh."""
 from pathlib import Path
-
 from PIL import Image, ImageDraw, ImageFont
 
 PX_W, PX_H = 800, 480
-SCREEN_W, SCREEN_H = 0.30, 0.18          # kich thuoc vat ly man hinh (m)
+SCREEN_W, SCREEN_H = 0.30, 0.18
 
-# ten phan tu -> (x0, y0, x1, y1) theo px, theo tung "trang" cua MHU
 LAYOUT = {
     "popup": {"OK": (320, 330, 480, 390)},
     "home": {"Cai dat": (100, 180, 300, 280)},
@@ -33,11 +23,8 @@ _BG = {
     "popup": (18, 28, 48),
 }
 
-
 def px_to_screen(px: float, py: float) -> tuple[float, float]:
-    """px -> (u, v) met so voi tam man hinh; u sang phai, v huong len."""
     return (px - PX_W / 2) / PX_W * SCREEN_W, (PX_H / 2 - py) / PX_H * SCREEN_H
-
 
 def element_center(page: str, name: str) -> tuple[float, float] | None:
     box = LAYOUT.get(page, {}).get(name)
@@ -45,12 +32,9 @@ def element_center(page: str, name: str) -> tuple[float, float] | None:
         return None
     return px_to_screen((box[0] + box[2]) / 2, (box[1] + box[3]) / 2)
 
-
 def element_corners(page: str, name: str):
-    """4 goc (u, v) cua phan tu, dung ve khung 'camera nhin thay' tren video."""
     x0, y0, x1, y1 = LAYOUT[page][name]
     return [px_to_screen(x, y) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
-
 
 def load_font(size: int):
     for name in ("arial.ttf", "DejaVuSans.ttf"):
@@ -60,11 +44,9 @@ def load_font(size: int):
             continue
     return ImageFont.load_default()
 
-
 def _button(d, box, text, fill, font):
     d.rounded_rectangle(box, radius=14, fill=fill)
     d.text(((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), text, fill="white", font=font, anchor="mm")
-
 
 def render_page(page: str) -> Image.Image:
     img = Image.new("RGB", (PX_W, PX_H), _BG[page])
@@ -100,7 +82,6 @@ def render_page(page: str) -> Image.Image:
         d.text((PX_W / 2, 90), "Trung tâm thông báo", fill="white", font=big, anchor="mm")
         _button(d, LAYOUT["notifications"]["WARNING_X"], "WARNING_X", (160, 80, 20), mid)
     return img
-
 
 def write_page_images(out_dir: Path) -> dict[str, Path]:
     out_dir.mkdir(parents=True, exist_ok=True)

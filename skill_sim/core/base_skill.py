@@ -1,50 +1,37 @@
-"""
-Interface chuan cho moi skill (muc 6.3 bao cao): execute / cancel / feedback / result,
-tuong ung goal-feedback-result-cancel cua ROS 2 Action.
-
-Skill chi viet execute(), dung cac ham tien ich _start / _set_state / _succeed / _fail.
-"""
-
+"""Lop goc cua moi skill: execute / cancel / feedback / result."""
 import time
 from dataclasses import dataclass, field
 from enum import Enum
 
-
 class SkillState(Enum):
     IDLE = "IDLE"
-    LOCATING = "LOCATING"        # tim phan tu / lap duong
-    APPROACHING = "APPROACHING"  # tay robot tiep can
-    TOUCHING = "TOUCHING"        # dang cham / nhan / vuot / di chuyen
-    VERIFYING = "VERIFYING"      # kiem tra postcondition
+    LOCATING = "LOCATING"
+    APPROACHING = "APPROACHING"
+    TOUCHING = "TOUCHING"
+    VERIFYING = "VERIFYING"
     DONE = "DONE"
     CANCELLED = "CANCELLED"
 
-
 @dataclass
 class SkillResult:
-    """Ket qua cuoi cung: SUCCESS | FAILED (+ ly do), theo muc 6.2/6.3."""
     success: bool
     error_reason: str = ""
     detail: dict = field(default_factory=dict)
 
-
 class BaseSkill:
-    """Scenario Runner chi biet interface nay, khong biet ben trong skill (WHAT vs HOW, muc 7)."""
-
     id = "skill.base"
 
     def __init__(self, execution_layer):
-        self.execution_layer = execution_layer   # xem execution_layer/base.py
+        self.execution_layer = execution_layer
         self._state = SkillState.IDLE
         self._result = None
         self._cancelled = False
 
-    # ---- 4 phuong thuc chuan (muc 6.3) ----
+    # ---- 4 phuong thuc chuan ----
     def execute(self, **parameters) -> SkillResult:
         raise NotImplementedError
 
     def cancel(self):
-        """Dung khan cap (muc 11): dat co huy, executor tu kiem tra co nay."""
         self._cancelled = True
         self._state = SkillState.CANCELLED
         print(f"    [cancel] {self.id} nhan lenh dung khan cap")
@@ -63,7 +50,7 @@ class BaseSkill:
     def _set_state(self, state: SkillState):
         self._state = state
         print(f"    [feedback] {self.id}: {state.value}")
-        time.sleep(0.12)  # mo phong thoi gian chuyen dong tay / xu ly anh that
+        time.sleep(0.12)
 
     def _finish(self, result: SkillResult, message: str) -> SkillResult:
         self._state = SkillState.DONE
@@ -79,7 +66,6 @@ class BaseSkill:
 
     def _act_and_verify(self, action, condition: str, reason: str,
                         extra: dict | None = None) -> SkillResult:
-        """Khuon chung cua thao tac tren MHU: chup truoc -> thao tac -> chup sau -> so sanh."""
         before = self.execution_layer.snapshot()
         self._set_state(SkillState.APPROACHING)
         self._set_state(SkillState.TOUCHING)

@@ -1,13 +1,5 @@
-"""
-Skill Swipe (muc 5): vuot mo trung tam thong bao, chuyen trang.
-
-    Input          : direction, start, distance
-    Postconditions : screen_changed
-    Result         : SUCCESS | FAILED (SCREEN_NOT_CHANGED, CANCELLED)
-"""
-
+"""Skill Swipe: vuot man hinh."""
 from skill_sim.core.base_skill import BaseSkill, SkillResult, SkillState
-
 
 class SwipeExecutor(BaseSkill):
     id = "skill.swipe"
@@ -15,7 +7,7 @@ class SwipeExecutor(BaseSkill):
     def execute(self, direction: str, start: str = "top_edge", distance: str = "full") -> SkillResult:
         self._start(f"Swipe(direction={direction!r}, start={start!r})")
 
-        self._set_state(SkillState.LOCATING)   # xac dinh vung dat ngon tay
+        self._set_state(SkillState.LOCATING)
         if self._cancelled:
             return self._fail("CANCELLED")
 

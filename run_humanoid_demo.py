@@ -1,22 +1,6 @@
-"""
-Mo phong robot humanoid (Unitree G1 trong MuJoCo) chay lai kich ban cua bao cao.
-
-Execution Layer la HumanoidMHU (thay cho VirtualMHU).
-Skill Layer (tap_element, press_hardkey, swipe) va Scenario Runner khong sua.
-
-    python run_humanoid_demo.py                          # kich ban day du, ra video mp4
-    python run_humanoid_demo.py --screen-distance 0.85   # man hinh qua xa -> robot khong cham toi
-    python run_humanoid_demo.py --course                 # skill navigate_to: di bo qua dai duong co vat can toi bench, roi chay kich ban
-    python run_humanoid_demo.py --blocked                # dai duong bi chan kin -> NavigateTo FAILED (NO_PATH)
-    python run_humanoid_demo.py --map narrow_gate        # ban do kho hon: dense | narrow_gate | serpentine | blocked
-    python run_humanoid_demo.py --snapshots             # luu them anh tai moi lan cham
-
-Video: humanoid_sim/output/humanoid_demo.mp4
-"""
-
+"""Chay mo phong: python run_humanoid_demo.py [--course | --map <ten> | --speed 3]"""
 import argparse
 from pathlib import Path
-
 from humanoid_sim.courses import COURSES, get_course
 from humanoid_sim.humanoid_mhu import HumanoidMHU
 from humanoid_sim.navigation import default_world
@@ -25,7 +9,6 @@ from skill_sim.scenario_runner.runner import ScenarioRunner
 
 BASE_DIR = Path(__file__).parent / "skill_sim"
 OUT_DIR = Path(__file__).parent / "humanoid_sim" / "output"
-
 
 def main():
     ap = argparse.ArgumentParser(description="Mo phong humanoid G1 chay kich ban skill tren MHU")

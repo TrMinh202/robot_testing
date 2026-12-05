@@ -1,37 +1,24 @@
-"""
-Dong hoc nguoc (damped least squares) cho canh tay phai va hai chan.
-
-Ca hai bo giai tinh tren `scratch` (MjData nhap), khong lam doi trang thai that cua robot.
-side: +1 = chan trai, -1 = chan phai.
-"""
-
+"""Dong hoc nguoc tay phai va hai chan. side: +1 = trai, -1 = phai."""
 import math
-
 import mujoco
 import numpy as np
-
 from humanoid_sim.robot_config import ARM_REF, CONE, LEG_JOINTS, LEG_SEED, RIGHT_ARM
 
 DAMPING = 0.05
 
-
 def _joint_info(model, names):
-    """Chi so qpos, chi so dof va gioi han (lo, hi) cua mot chuoi khop."""
     qadr = np.array([model.joint(n).qposadr[0] for n in names])
     dadr = np.array([model.joint(n).dofadr[0] for n in names])
     limits = model.jnt_range[[model.joint(n).id for n in names]].T
     return qadr, dadr, limits
 
-
 def _dls_step(J, error, q, q_ref, ref_gain, max_step, limits):
-    """Mot buoc DLS, keo them ve q_ref trong khong gian null."""
     Jp = J.T @ np.linalg.inv(J @ J.T + DAMPING**2 * np.eye(6))
     dq = Jp @ error + (np.eye(len(q)) - Jp @ J) @ (ref_gain * (q_ref - q))
     n = np.linalg.norm(dq)
     if n > max_step:
         dq *= max_step / n
     return np.clip(q + dq, *limits)
-
 
 class ArmIK:
     def __init__(self, model, scratch):
@@ -40,7 +27,6 @@ class ArmIK:
         self.qadr, self.dadr, self.limits = _joint_info(model, RIGHT_ARM)
 
     def solve(self, data, target, q_init, iters: int = 800, tol: float = 2e-4):
-        """Dau stylus toi `target`, truc stylus huong +x. Tra ve (q, sai so vi tri m)."""
         m, d = self.model, self.scratch
         d.qpos[:] = data.qpos
         q = np.clip(q_init.copy(), *self.limits)
@@ -53,7 +39,7 @@ class ArmIK:
             mujoco.mj_comPos(m, d)
             ep = target - d.site_xpos[self.tip]
             ex = d.site_xmat[self.tip].reshape(3, 3)[:, 0]
-            angle = math.acos(float(np.clip(ex[0], -1.0, 1.0)))   # lech so voi phap tuyen man hinh
+            angle = math.acos(float(np.clip(ex[0], -1.0, 1.0)))
             er = np.zeros(3)
             if angle > CONE:
                 axis = np.cross(ex, [1.0, 0.0, 0.0])
@@ -66,10 +52,8 @@ class ArmIK:
             q = _dls_step(J, error, q, ARM_REF, 0.1, 0.15, self.limits)
         return q, float(np.linalg.norm(ep))
 
-
 class LegIK:
     def __init__(self, model, data, scratch):
-        """`data` phai dang o tu the dung (dung lam chuan huong ban chan va vi tri hai chan)."""
         self.model, self.scratch = model, scratch
         self.qadr, self.dadr, self.limits, self.site, self.R0, foot0 = {}, {}, {}, {}, {}, {}
         for side, name in ((1, "left"), (-1, "right")):
@@ -78,14 +62,11 @@ class LegIK:
             self.site[side] = model.site(f"{name}_foot").id
             self.R0[side] = data.site_xmat[self.site[side]].reshape(3, 3).copy()
             foot0[side] = data.site_xpos[self.site[side]].copy() - data.qpos[:3] * np.array([1, 1, 0])
-        self.half_stance = 0.5 * (foot0[1][1] - foot0[-1][1])   # nua khoang cach hai chan
-        self.x_offset = float(foot0[1][0])                      # lech x cua chan so voi chau
-        self.foot_z0 = float(foot0[1][2])                       # do cao site chan khi dung
+        self.half_stance = 0.5 * (foot0[1][1] - foot0[-1][1])
+        self.x_offset = float(foot0[1][0])
+        self.foot_z0 = float(foot0[1][2])
 
     def solve(self, data, side, target, yaw, q_init, iters: int):
-        """Ban chan toi `target`, nam phang va quay theo `yaw`. Tra ve (q, sai so m).
-
-        Chan duoi thang la diem ky di: neu khong hoi tu tu q_init thi thu lai tu LEG_SEED."""
         q, err = self._solve_from(data, side, target, yaw, q_init, iters)
         if err > 0.004:
             q2, err2 = self._solve_from(data, side, target, yaw, LEG_SEED, max(iters, 200))

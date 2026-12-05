@@ -1,5 +1,4 @@
-# Kich ban cho ban mo phong humanoid: popup canh bao -> cham OK -> vao Cai dat
-# -> Canh bao -> nhan HOME -> vuot xuong mo trung tam thong bao -> nhan HOME.
+# Xu ly canh bao va thao tac tren MHU.
 scenario: HUMANOID_WARN_POPUP_FULL
 steps:
   - bench: trigger_warning

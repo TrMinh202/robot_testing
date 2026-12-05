@@ -1,5 +1,4 @@
-# Kich ban day du cho ban humanoid: di bo toi bench (tranh vat can) -> popup canh bao
-# -> cham OK -> vao Cai dat -> Canh bao -> HOME -> vuot xuong -> HOME.
+# Di bo toi bench roi xu ly canh bao.
 scenario: HUMANOID_COURSE_AND_WARN_POPUP
 steps:
   - skill: navigate_to

@@ -1,7 +1,0 @@
-scenario: WARN_POPUP_ACK_NO_TRIGGER
-steps:
-  - skill: tap_element
-    args: {target: "OK"}
-  - skill: press_hardkey
-    args: {key: "HOME"}
-on_failure: stop_and_report

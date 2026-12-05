@@ -1,5 +1,4 @@
-# Kich ban: popup canh bao xuat hien -> nhan OK -> vao Cai dat -> nhan HOME quay ve
-# (rut gon tu vi du muc 8.8, chi dung 2 skill "nhan nut": TapElement + PressHardKey)
+# Dong popup canh bao.
 scenario: WARN_POPUP_ACK
 steps:
   - bench: trigger_warning

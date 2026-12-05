@@ -1,14 +1,5 @@
-"""
-Skill TapElement (muc 6.2 va 9 bao cao).
-
-    Input          : target (text | icon | x,y), press_time_ms
-    Preconditions  : screen_visible, target_found, robot_ready
-    Postconditions : screen_changed
-    Result         : SUCCESS | FAILED (TARGET_NOT_FOUND, SCREEN_NOT_CHANGED, CANCELLED)
-"""
-
+"""Skill TapElement: cham phan tu tren man hinh."""
 from skill_sim.core.base_skill import BaseSkill, SkillResult, SkillState
-
 
 class TapElementExecutor(BaseSkill):
     id = "skill.tap_element"
