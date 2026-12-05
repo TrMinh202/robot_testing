@@ -3,3 +3,4 @@ __pycache__/
 # model G1 (~38MB, ban quyen Unitree) tai bang humanoid_sim/fetch_model.py
 humanoid_sim/models/
 humanoid_sim/output/
+data/
